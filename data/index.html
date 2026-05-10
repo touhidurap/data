@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Seat Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .bus-container {
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 400px;
+            margin: auto;
+        }
+        .seat {
+            font-size: 1.5rem;
+            margin: 5px;
+            cursor: pointer;
+            color: #ccc;
+            transition: transform 0.2s;
+        }
+        .seat.available:hover { transform: scale(1.2); color: #6c757d; }
+        .seat.selected { color: #28a745 !important; }
+        .seat.occupied { color: #dc3545 !important; cursor: not-allowed; }
+        .steering { font-size: 2rem; color: #444; }
+        .legend .seat { font-size: 1rem; cursor: default; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="bus-container shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="m-0">Front</h5>
+                    <i class="fas fa-dharmachakra steering"></i>
+                </div>
+
+                <div id="seat-map" class="text-center">
+                    </div>
+
+                <hr>
+                <div class="legend d-flex justify-content-around">
+                    <span><i class="fas fa-couch seat available"></i> Available</span>
+                    <span><i class="fas fa-couch seat selected"></i> Selected</span>
+                    <span><i class="fas fa-couch seat occupied"></i> Sold</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Booking Summary</h4>
+                    <p>Selected Seats: <span id="selected-seats-list" class="fw-bold text-primary">None</span></p>
+                    <p>Total Price: <span class="fw-bold text-success">$<span id="total-price">0</span></span></p>
+                    <button class="btn btn-primary w-100 mt-3" id="btn-checkout" disabled>Confirm Booking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const SEAT_PRICE = 25;
+        const rows = 10;
+        const seatsPerRow = 4; // 2 left, 2 right
+        const occupiedSeats = [3, 7, 12, 18]; // Mock data
+
+        // Generate Seat Map
+        for (let i = 1; i <= rows * seatsPerRow; i++) {
+            let status = occupiedSeats.includes(i) ? 'occupied' : 'available';
+            $('#seat-map').append(`<i class="fas fa-couch seat ${status}" data-id="${i}"></i>`);
+            
+            // Add aisle after 2 seats
+            if (i % 2 === 0 && i % 4 !== 0) {
+                $('#seat-map').append('<span class="me-5"></span>');
+            }
+            // New line after 4 seats
+            if (i % 4 === 0) {
+                $('#seat-map').append('<br/>');
+            }
+        }
+
+        // Seat Click Event
+        $('.seat.available').on('click', function() {
+            $(this).toggleClass('selected');
+            updateSummary();
+        });
+
+        function updateSummary() {
+            let selected = [];
+            $('.seat.selected').each(function() {
+                selected.push($(this).data('id'));
+            });
+
+            $('#selected-seats-list').text(selected.length > 0 ? selected.join(', ') : 'None');
+            $('#total-price').text(selected.length * SEAT_PRICE);
+            
+            // Toggle Button
+            $('#btn-checkout').prop('disabled', selected.length === 0);
+        }
+
+        $('#btn-checkout').click(function() {
+            alert('Booking confirmed for seats: ' + $('#selected-seats-list').text());
+        });
+    });
+</script>
+</body>
+</html>
